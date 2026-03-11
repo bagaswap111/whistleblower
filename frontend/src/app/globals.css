@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #161616;
+  --bg-card: #1a1a1a;
+  --bg-hover: #222222;
+  --border: #2a2a2a;
+  --border-light: #333333;
+  --text-primary: #f0f0f0;
+  --text-secondary: #8a8a8a;
+  --text-muted: #555555;
+  --accent: #1d9bf0;
+  --accent-hover: #1a8cd8;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --gov-accent: #8b5cf6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.glass {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.card-hover {
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.card-hover:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-light);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-outline:hover { background: var(--bg-hover); }
+
+.input-field {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 12px 16px;
+  font-size: 15px;
+  width: 100%;
+  transition: border-color 0.15s ease;
+  outline: none;
+}
+.input-field:focus { border-color: var(--accent); }
+.input-field::placeholder { color: var(--text-muted); }
+
+.textarea-field {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 12px 16px;
+  font-size: 15px;
+  width: 100%;
+  resize: vertical;
+  min-height: 120px;
+  transition: border-color 0.15s ease;
+  outline: none;
+  font-family: inherit;
+}
+.textarea-field:focus { border-color: var(--accent); }
+.textarea-field::placeholder { color: var(--text-muted); }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+.skeleton { animation: pulse 1.5s ease infinite; background: var(--bg-hover); border-radius: 6px; }
+.spinner { animation: spin 0.8s linear infinite; }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.status-pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.status-verified { background: rgba(34,197,94,0.15); color: #22c55e; }
+.status-investigating { background: rgba(29,155,240,0.15); color: #1d9bf0; }
+.status-resolved { background: rgba(139,92,246,0.15); color: #8b5cf6; }
+.status-rejected { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+.priority-critical { color: #ef4444; }
+.priority-high { color: #f97316; }
+.priority-normal { color: var(--text-secondary); }
+.priority-low { color: var(--text-muted); }
+
+.divider { height: 1px; background: var(--border); }
+
+.sidebar-nav a { 
+  display: flex; align-items: center; gap: 14px; 
+  padding: 12px 16px; border-radius: 9999px;
+  color: var(--text-primary); text-decoration: none;
+  font-size: 17px; font-weight: 400;
+  transition: background 0.15s ease;
+}
+.sidebar-nav a:hover { background: var(--bg-hover); }
+.sidebar-nav a.active { font-weight: 700; }
+
+.gov-sidebar a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 8px;
+  color: var(--text-secondary); text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  transition: all 0.15s ease;
+}
+.gov-sidebar a:hover, .gov-sidebar a.active {
+  background: rgba(139,92,246,0.15);
+  color: var(--gov-accent);
+}
+
+.trending-number {
+  font-size: 18px; font-weight: 800;
+  color: var(--text-muted);
+  min-width: 24px;
+}

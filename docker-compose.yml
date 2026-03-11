@@ -1,0 +1,86 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: whistleblower_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wbuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wbpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-whistleblower}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - wb_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wbuser} -d ${POSTGRES_DB:-whistleblower}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: whistleblower_backend
+    restart: always
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wbuser}:${POSTGRES_PASSWORD:-wbpassword}@postgres:5432/${POSTGRES_DB:-whistleblower}
+      JWT_SECRET: ${JWT_SECRET:-supersecretjwt2024whistleblower}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-32charsencryptionkey12345678901}
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wb_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    container_name: whistleblower_frontend
+    restart: always
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+      INTERNAL_API_URL: http://backend:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - wb_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: whistleblower_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - wb_network
+
+volumes:
+  postgres_data:
+  uploads_data:
+
+networks:
+  wb_network:
+    driver: bridge

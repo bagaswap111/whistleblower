@@ -1,97 +1,96 @@
-# 🛡️ SuaraRakyat — Platform Whistleblower Anonim
+# SuaraRakyat — Platform Pelaporan Anonim
 
-Aplikasi pelaporan anonim berbasis Next.js TypeScript + Express TypeScript + PostgreSQL, dideploy dengan Docker.
+## Stack
+- **Frontend**: Next.js 14 → port internal `3100`
+- **Backend**: Express TypeScript → port internal `4100`
+- **Database**: PostgreSQL 16 (internal only)
+- **SSL/Proxy**: Caddy (yang sudah berjalan di server)
+- **DNS**: DuckDNS auto-update
 
-## Arsitektur
+---
 
-```
-nginx:80  →  frontend:3000  (Next.js - Publik & Pemerintah)
-          →  backend:4000   (Express API)
-          →  postgres:5432  (PostgreSQL)
-```
+## 🚀 Deploy (Server sudah pakai Caddy)
 
-## Fitur
+### Prasyarat
+- Docker & Docker Compose terinstall
+- Caddy sudah berjalan (handle port 80/443)
+- Port 80 & 443 sudah dibuka di firewall/router
 
-### 🌐 Sisi Publik (Masyarakat)
-- Feed laporan mirip Twitter/X — anonim, real-time
-- Daftar akun anonim (ID: `WB-2024-XXXXXX`)
-- Kontak opsional terenkripsi AES
-- Filter berdasarkan kategori & provinsi
-- Reaksi: Dukung / Penting / Ragukan
-- Komentar publik anonim
-
-### 🏛️ Portal Pemerintah
-- Dashboard statistik real-time
-- Manajemen seluruh laporan + filter
-- Kluster laporan berdasarkan topik & lokasi
-- Ungkap kontak pelapor secara rahasia (terenkripsi)
-- Update status & prioritas laporan
-- Catatan internal tersembunyi dari publik
-- Respon resmi ke laporan
-
-## Cara Menjalankan
+### Langkah
 
 ```bash
-# 1. Clone & masuk direktori
 cd whistleblower
 
-# 2. Copy environment
+# 1. Salin dan edit environment
 cp .env.example .env
+nano .env   # ubah password, JWT_SECRET, ENCRYPTION_KEY
 
-# 3. Edit .env sesuai kebutuhan (terutama password & secret key)
-nano .env
+# 2. Jalankan containers SuaraRakyat
+docker compose up -d
 
-# 4. Jalankan semua service
-docker compose up -d --build
+# 3. Tambahkan config ke Caddyfile
+#    Lihat isi Caddyfile.snippet lalu tambahkan ke Caddyfile yang ada:
+cat Caddyfile.snippet
 
-# 5. Tunggu ~60 detik untuk inisialisasi DB
-# 6. Akses aplikasi:
-#    Publik:      http://localhost
-#    API:         http://localhost/api/
-#    DB (lokal):  localhost:5432
+# Contoh jika Caddy jalan sebagai container:
+docker exec caddy sh -c 'cat >> /etc/caddy/Caddyfile' < Caddyfile.snippet
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+# Atau jika Caddy jalan sebagai systemd service:
+cat Caddyfile.snippet >> /etc/caddy/Caddyfile
+systemctl reload caddy
 ```
 
-## Akun Default
+Akses di: **https://suararakyat.duckdns.org**
+Caddy otomatis urus SSL dari Let's Encrypt.
 
-### Portal Pemerintah
-- URL: `http://localhost/government/login`
-- Username: `admin`
-- Password: `Admin@123`
+---
 
-> ⚠️ Ganti password di produksi!
+## 🔄 Update Aplikasi
 
-## Struktur Proyek
-
-```
-whistleblower/
-├── docker-compose.yml
-├── .env.example
-├── database/
-│   └── migrations/001_init.sql     # Schema & seed data
-├── backend/                         # Express TypeScript API
-│   ├── src/
-│   │   ├── routes/                  # auth, reports, government
-│   │   ├── middleware/auth.ts       # JWT middleware
-│   │   ├── utils/crypto.ts          # AES encryption
-│   │   └── index.ts
-│   └── Dockerfile
-├── frontend/                        # Next.js TypeScript
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── public/              # Halaman publik
-│   │   │   └── government/          # Portal pemerintah
-│   │   ├── store/auth.ts            # Zustand state
-│   │   ├── types/                   # TypeScript types
-│   │   └── lib/api.ts               # Axios client
-│   └── Dockerfile
-└── nginx/
-    └── nginx.conf                   # Reverse proxy
+```bash
+docker compose build --no-cache
+docker compose up -d
+# Tidak perlu sentuh Caddy
 ```
 
-## Keamanan
-- Password di-hash dengan bcrypt (cost 12)
-- Kontak pelapor dienkripsi AES-256
-- JWT authentication
-- Rate limiting pada semua endpoint
-- Helmet.js security headers
-- Data kontak hanya bisa diungkap oleh pejabat terverifikasi
+---
+
+## 📌 Port yang Digunakan
+
+| Service  | Port Host         | Keterangan              |
+|----------|-------------------|-------------------------|
+| Frontend | 127.0.0.1:**3100** | Hanya dari localhost    |
+| Backend  | 127.0.0.1:**4100** | Hanya dari localhost    |
+| Postgres | -                 | Internal Docker saja    |
+
+Port 80/443 **tidak disentuh** — tetap milik Caddy yang sudah ada.
+
+---
+
+## 👤 Login Default Portal Pejabat
+
+| Username | Password  | Role  |
+|----------|-----------|-------|
+| admin    | Admin@123 | Admin |
+
+> **Ganti password setelah login pertama!**
+
+---
+
+## 🛠️ Perintah Berguna
+
+```bash
+# Lihat log
+docker compose logs -f backend
+docker compose logs -f frontend
+
+# Reset password admin
+./reset-admin-password.sh
+
+# Reload Caddy setelah edit Caddyfile
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+# Stop semua (Caddy tidak terpengaruh)
+docker compose down
+```

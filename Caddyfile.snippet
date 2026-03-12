@@ -1,0 +1,42 @@
+# ── SuaraRakyat Whistleblower ──────────────────────────────────
+# Tambahkan snippet ini ke Caddyfile yang sudah ada
+# (biasanya di /etc/caddy/Caddyfile atau /root/Caddyfile)
+
+suararakyat.duckdns.org {
+  # API requests ke backend (port 4100)
+  handle /api/* {
+    reverse_proxy localhost:4100
+  }
+
+  # Upload/file statis ke backend
+  handle /uploads/* {
+    reverse_proxy localhost:4100 {
+      header_up Host {host}
+    }
+    header Cache-Control "public, max-age=604800, immutable"
+  }
+
+  # Semua request lain ke frontend Next.js (port 3100)
+  handle {
+    reverse_proxy localhost:3100 {
+      header_up Host {host}
+      header_up X-Forwarded-Proto {scheme}
+    }
+  }
+
+  # Header keamanan
+  header {
+    Strict-Transport-Security "max-age=63072000; includeSubDomains"
+    X-Frame-Options SAMEORIGIN
+    X-Content-Type-Options nosniff
+    -Server
+  }
+
+  # Log akses
+  log {
+    output file /var/log/caddy/suararakyat.log {
+      roll_size 10mb
+      roll_keep 5
+    }
+  }
+}
